@@ -14,6 +14,11 @@
 #define OTA_FIXED_PACK_SIZE 1024U
 #define OTA_BYPASS_FILE_CHECKSUM 0 /* 联调临时关闭整包文件校验，完成测试后改为0 */
 
+/* test分支状态输出: 左/右床睡姿 + 704点预处理原始数据。 */
+#define TEST_STATUS_DATA_LEN      (2U + 704U)
+#define TEST_STATUS_PAYLOAD_LEN   (4U + TEST_STATUS_DATA_LEN)
+#define TEST_STATUS_RAW_OFFSET    6U
+
 /* OTA联调已完成，暂时关闭OTA日志；保留宏调用便于后续重新开启。 */
 /* #define OTA_LOG(fmt, ...) SEGGER_RTT_printf(0, "[OTA] " fmt "\r\n", ##__VA_ARGS__) */
 #define OTA_LOG(...) do { } while (0)
@@ -62,6 +67,19 @@ static CommState comm_state = STATE_WAIT_RECV;
 static rt_uint32_t Upload_Time = 6000; /* 上报间隔1分钟 (2026-03-23) */
 static rt_tick_t start_tick = 0;
 static unsigned char bin_file[2048];
+
+static void build_test_status_payload(rt_uint8_t *payload)
+{
+    payload[0] = 0x02;
+    payload[1] = 0x10;
+    payload[2] = (rt_uint8_t)(TEST_STATUS_DATA_LEN & 0xFFU);
+    payload[3] = (rt_uint8_t)(TEST_STATUS_DATA_LEN >> 8);
+    payload[4] = g_posture_1; /* 左床睡姿：保持现有输出侧别映射 */
+    payload[5] = g_posture_0; /* 右床睡姿：保持现有输出侧别映射 */
+    rt_memcpy(payload + TEST_STATUS_RAW_OFFSET,
+              UploadSrcMattressData,
+              sizeof(UploadSrcMattressData));
+}
 
 /*------------------/-------------------/-------------------/------------------/
  * @brief   ��ȡ�����汾��
@@ -281,7 +299,7 @@ static void upload_StatusPackage(void)
         rt_memcpy(s_airbag_left,  new_airbag_left,  9);
         rt_memcpy(s_airbag_right, new_airbag_right, 9);
     }
-    rt_uint8_t payload[42] = {0x02, 0x10, 0x26, 0x00};
+    rt_uint8_t payload[TEST_STATUS_PAYLOAD_LEN] = {0};
     rt_uint8_t output_frame_ctrl = FRAME_CTL_TYPE_ACK;
 
     payload[4]  = g_posture_1;   /* 左床睡姿：输出位与内部侧别交换 */
@@ -297,6 +315,9 @@ static void upload_StatusPackage(void)
     /* 发送气囊控制命令 (2026-08-27) */
     rt_memcpy(payload + 24, s_airbag_right, 9);
     rt_memcpy(payload + 33, s_airbag_left,  9);
+
+    /* test输出仅保留左右床睡姿，并追加当前704点原始矩阵。 */
+    build_test_status_payload(payload);
 
     output_frame_ctrl |= FRAME_CTL_CRC_EN;
     Protocol_BuildFrame(&resp, output_frame_ctrl, seq_num++, timeStamp,
@@ -649,7 +670,7 @@ static void comm_state_machine_run(void)
         // 状态上�?
         else if (mcmd == 0x02 && scmd == 0x10)
         {
-           rt_uint8_t payload[42] = {0x02, 0x10, 0x26, 0x00};  /* 42字节状态数据，data_len=38小端�?(2026-03-10) */
+           rt_uint8_t payload[TEST_STATUS_PAYLOAD_LEN] = {0};
            rt_uint8_t output_frame_ctrl = FRAME_CTL_TYPE_ACK;
 
             uint16_t rx_data_len = (uint16_t)rx_frame.payload[2] | ((uint16_t)rx_frame.payload[3] << 8);  /* CMD_DATA���ȣ�С���� (2026-03-10) */
@@ -705,6 +726,8 @@ static void comm_state_machine_run(void)
                 Adjust_Airbag_By_Butt_Position(payload + 24, g_butt_regions_1, g_butt_count_1, 0, g_posture_1);
             }
 
+            /* 查询应答使用与主动上报相同的test输出格式。 */
+            build_test_status_payload(payload);
 
             if (rx_frame.need_ack)
             {
