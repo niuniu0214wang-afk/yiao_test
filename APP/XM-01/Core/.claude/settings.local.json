@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "Bash(grep -r \"rt_thread_startup\\\\|rtthread_startup\\\\|rt_system_heap_init\" /c/Users/Lenovo/Desktop/stm32-yiao/stm32_yiao/APP/XM-01/Core --include=\"*.c\" 2>/dev/null | head -10)",
+      "Bash(find /c/Users/Lenovo/Desktop/stm32-yiao/stm32_yiao/APP/XM-01/Middlewares/Third_Party/RealThread_RTOS_RT-Thread -name \"context*.c\" -o -name \"cpuport.c\" 2>/dev/null | head -5)",
+      "Bash(grep -n \"LED_B_GPIO_Port\\\\|LED_B_Pin\" /c/Users/Lenovo/Desktop/stm32-yiao/stm32_yiao/APP/XM-01/Drivers/BSP/Inc/gpio.h 2>/dev/null || grep -n \"LED_B\" /c/Users/Lenovo/Desktop/stm32-yiao/stm32_yiao/APP/XM-01/Core/Inc/*.h 2>/dev/null | head -5)",
+      "Bash(ls:*)",
+      "Bash(grep -n \"ai_supine_1_create_and_init\\\\|ai_side_1_create_and_init\\\\|ai_cnn_v1_create_and_init\" \"C:/Users/Lenovo/Desktop/stm32-yiao/stm32_yiao/APP/XM-01/Core/Src/ai_inference.c\" 2>/dev/null | head -20\ngrep -n \"ai_supine_1_create_and_init\\\\|ai_side_1_create_and_init\" \"C:/Users/Lenovo/Desktop/stm32-yiao/stm32_yiao/APP/XM-01/Core/Inc/ai_inference.h\" 2>/dev/null | head -20)"
+    ]
+  }
+}

@@ -1,0 +1,229 @@
+ST Edge AI Core v2.2.0-20266 2adc00962
+Created date          : 2026-03-01 21:55:04
+Parameters            : generate --target stm32f4 --name cnn_v1 -m C:/Users/Lenovo/Desktop/stm32-yiao/data_process/center_aligned_results_v6_balanced/balanced_model_v6_float.tflite --compression none --verbosity 1 --workspace C:/Users/Lenovo/AppData/Local/Temp/mxAI_workspace13886611775142004214601713088978881 --output C:/Users/Lenovo/.stm32cubemx/cnn_v1_output
+
+Exec/report summary (generate)
+-------------------------------------------------------------------------------------------------------------------------------------------
+model file         :   C:\Users\Lenovo\Desktop\stm32-yiao\data_process\center_aligned_results_v6_balanced\balanced_model_v6_float.tflite   
+type               :   tflite                                                                                                              
+c_name             :   cnn_v1                                                                                                              
+compression        :   none                                                                                                                
+options            :   allocate-inputs, allocate-outputs                                                                                   
+optimization       :   balanced                                                                                                            
+target/series      :   stm32f4                                                                                                             
+workspace dir      :   C:\Users\Lenovo\AppData\Local\Temp\mxAI_workspace13886611775142004214601713088978881                                
+output dir         :   C:\Users\Lenovo\.stm32cubemx\cnn_v1_output                                                                          
+model_fmt          :   float                                                                                                               
+model_name         :   balanced_model_v6_float                                                                                             
+model_hash         :   0x7133e1529bf3806f9a7d0499d0e9c0ce                                                                                  
+params #           :   27,651 items (108.01 KiB)                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------
+input 1/1          :   'serving_default_input_layer0', f32(1x22x32x1), 2.75 KBytes, activations                                            
+output 1/1         :   'nl_8', f32(1x3), 12 Bytes, activations                                                                             
+macc               :   1,692,640                                                                                                           
+weights (ro)       :   110,604 B (108.01 KiB) (1 segment)                                                                                  
+activations (rw)   :   19,876 B (19.41 KiB) (1 segment) *                                                                                  
+ram (total)        :   19,876 B (19.41 KiB) = 19,876 + 0 + 0                                                                               
+-------------------------------------------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers are allocated in the activations buffer
+
+Model name - balanced_model_v6_float
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+m_id   layer (type,original)                     oshape                 param/size           macc                   connected to   | c_size             c_macc                c_type                       
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+0      serving_default_input_layer0 (Input, )    [b:1,h:22,w:32,c:1]                                                               |                                          
+       conv2d_0 (Conv2D, CONV_2D)                [b:1,h:22,w:32,c:16]   160/640           101,392   serving_default_input_layer0   | -640(-100.0%)      -101,392(-100.0%)     
+       nl_0_nl (Nonlinearity, CONV_2D)           [b:1,h:22,w:32,c:16]                      11,264                       conv2d_0   |                    -11,264(-100.0%)      
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+1      pool_1 (Pool, MAX_POOL_2D)                [b:1,h:11,w:16,c:16]                      11,264                        nl_0_nl   | +640(+100.0%)      +112,656(+1000.1%)    Conv2D_[0]                   
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+2      conv2d_2 (Conv2D, CONV_2D)                [b:1,h:11,w:16,c:32]   4,640/18,560      811,040                         pool_1   | -18,560(-100.0%)   -811,040(-100.0%)     
+       nl_2_nl (Nonlinearity, CONV_2D)           [b:1,h:11,w:16,c:32]                       5,632                       conv2d_2   |                    -5,632(-100.0%)       
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+3      pool_3 (Pool, MAX_POOL_2D)                [b:1,h:5,w:8,c:32]                         5,120                        nl_2_nl   | +18,560(+100.0%)   +816,672(+15950.6%)   Conv2D_[1]                   
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+4      conv2d_4 (Conv2D, CONV_2D)                [b:1,h:5,w:8,c:64]     18,496/73,984     737,344                         pool_3   | -73,984(-100.0%)   -737,344(-100.0%)     
+       nl_4_nl (Nonlinearity, CONV_2D)           [b:1,h:5,w:8,c:64]                         2,560                       conv2d_4   |                    -2,560(-100.0%)       
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+5      pool_5 (Pool, MEAN)                       [b:1,h:1,w:1,c:64]                         2,560                        nl_4_nl   | +73,984(+100.0%)   +739,904(+28902.5%)   Conv2D_[2]                   
+       reshape_5_reshape (Reshape, MEAN)         [b:1,c:64]                                                               pool_5   |                                          
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+6      arith_constant1 (Placeholder, )           [b:64,c:64]            4,096/16,384                                               | +256(+1.6%)        +4,224(+100.0%)       Dense_/Nonlinearity_[3, 4]   
+       arith_constant (Placeholder, )            [b:64]                 64/256                                                     | -256(-100.0%)                            
+       gemm_6 (Gemm, FULLY_CONNECTED)            [b:1,c:64]                                 4,160              reshape_5_reshape   |                    -4,160(-100.0%)       
+                                                                                                                 arith_constant1   | 
+                                                                                                                  arith_constant   | 
+       nl_6_nl (Nonlinearity, FULLY_CONNECTED)   [b:1,c:64]                                    64                         gemm_6   |                    -64(-100.0%)          
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+7      arith_constant7 (Placeholder, )           [b:3,c:64]             192/768                                                    | +12(+1.6%)         +195(+100.0%)         Dense_[5]                    
+       arith_constant4 (Placeholder, )           [b:3]                  3/12                                                       | -12(-100.0%)                             
+       gemm_7 (Gemm, FULLY_CONNECTED)            [b:1,c:3]                                    195                        nl_6_nl   |                    -195(-100.0%)         
+                                                                                                                 arith_constant7   | 
+                                                                                                                 arith_constant4   | 
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+8      nl_8 (Nonlinearity, SOFTMAX)              [b:1,c:3]                                     45                         gemm_7   |                                          Nonlinearity_[o][6]          
+------ ----------------------------------------- ---------------------- --------------- --------- ------------------------------ --- ------------------ --------------------- ---------------------------- 
+model/c-model: macc=1,692,640/1,692,640  weights=110,604/110,604  activations=--/19,876 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : balanced_model_v6_float
+c-name                : cnn_v1
+c-node #              : 7
+c-array #             : 24
+activations size      : 19876 (1 segment)
+weights size          : 110604 (1 segment)
+macc                  : 1692640
+inputs                : ['serving_default_input_layer0_output']
+outputs               : ['nl_8_output']
+
+C-Arrays (24)
+------ ------------------------------------- ------------- ------------------------- ------------- --------- 
+c_id   name (*_array)                        item/size     domain/mem-pool           c-type        comment   
+------ ------------------------------------- ------------- ------------------------- ------------- --------- 
+0      conv2d_0_bias                         16/64         weights/weights           const float             
+1      conv2d_0_output                       2816/11264    activations/**default**   float                   
+2      conv2d_0_scratch0                     9/36          activations/**default**   float                   
+3      conv2d_0_scratch1                     1024/4096     activations/**default**   float                   
+4      conv2d_0_weights                      144/576       weights/weights           const float             
+5      conv2d_2_bias                         32/128        weights/weights           const float             
+6      conv2d_2_output                       1280/5120     activations/**default**   float                   
+7      conv2d_2_scratch0                     144/576       activations/**default**   float                   
+8      conv2d_2_scratch1                     1024/4096     activations/**default**   float                   
+9      conv2d_2_weights                      4608/18432    weights/weights           const float             
+10     conv2d_4_bias                         64/256        weights/weights           const float             
+11     conv2d_4_output                       64/256        activations/**default**   float                   
+12     conv2d_4_scratch0                     288/1152      activations/**default**   float                   
+13     conv2d_4_scratch1                     2560/10240    activations/**default**   float                   
+14     conv2d_4_weights                      18432/73728   weights/weights           const float             
+15     gemm_6_bias                           64/256        weights/weights           const float             
+16     gemm_6_output                         64/256        activations/**default**   float                   
+17     gemm_6_weights                        4096/16384    weights/weights           const float             
+18     gemm_7_bias                           3/12          weights/weights           const float             
+19     gemm_7_output                         3/12          activations/**default**   float                   
+20     gemm_7_weights                        192/768       weights/weights           const float             
+21     nl_6_nl_output                        64/256        activations/**default**   float                   
+22     nl_8_output                           3/12          activations/**default**   float         /output   
+23     serving_default_input_layer0_output   704/2816      activations/**default**   float         /input    
+------ ------------------------------------- ------------- ------------------------- ------------- --------- 
+
+C-Layers (7)
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+c_id   name (*_layer)   id   layer_type      macc     rom     tensors                                  shape (array id)      
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+0      conv2d_0         1    Conv2D          123920   640     I: serving_default_input_layer0_output   f32(1x22x32x1) (23)   
+                                                              S: conv2d_0_scratch0                                           
+                                                              S: conv2d_0_scratch1                                           
+                                                              W: conv2d_0_weights                      f32(16x3x3x1) (4)     
+                                                              W: conv2d_0_bias                         f32(16) (0)           
+                                                              O: conv2d_0_output                       f32(1x11x16x16) (1)   
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+1      conv2d_2         3    Conv2D          821792   18560   I: conv2d_0_output                       f32(1x11x16x16) (1)   
+                                                              S: conv2d_2_scratch0                                           
+                                                              S: conv2d_2_scratch1                                           
+                                                              W: conv2d_2_weights                      f32(32x3x3x16) (9)    
+                                                              W: conv2d_2_bias                         f32(32) (5)           
+                                                              O: conv2d_2_output                       f32(1x5x8x32) (6)     
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+2      conv2d_4         5    Conv2D          742464   73984   I: conv2d_2_output                       f32(1x5x8x32) (6)     
+                                                              S: conv2d_4_scratch0                                           
+                                                              S: conv2d_4_scratch1                                           
+                                                              W: conv2d_4_weights                      f32(64x3x3x32) (14)   
+                                                              W: conv2d_4_bias                         f32(64) (10)          
+                                                              O: conv2d_4_output                       f32(1x1x1x64) (11)    
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+3      gemm_6           6    Dense           4160     16640   I: conv2d_4_output                       f32(1x1x1x64) (11)    
+                                                              W: gemm_6_weights                        f32(64x64) (17)       
+                                                              W: gemm_6_bias                           f32(64) (15)          
+                                                              O: gemm_6_output                         f32(1x64) (16)        
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+4      nl_6_nl          6    Nonlinearity    64       0       I: gemm_6_output                         f32(1x64) (16)        
+                                                              O: nl_6_nl_output                        f32(1x64) (21)        
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+5      gemm_7           7    Dense           195      780     I: nl_6_nl_output                        f32(1x64) (21)        
+                                                              W: gemm_7_weights                        f32(3x64) (20)        
+                                                              W: gemm_7_bias                           f32(3) (18)           
+                                                              O: gemm_7_output                         f32(1x3) (19)         
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+6      nl_8             8    Nonlinearity    45       0       I: gemm_7_output                         f32(1x3) (19)         
+                                                              O: nl_8_output                           f32(1x3) (22)         
+------ ---------------- ---- --------------- -------- ------- ---------------------------------------- --------------------- 
+
+
+
+Number of operations per c-layer
+------- ------ ------------------------ ----------- -------------- 
+c_id    m_id   name (type)                      #op           type 
+------- ------ ------------------------ ----------- -------------- 
+0       1      conv2d_0 (Conv2D)            123,920   smul_f32_f32 
+1       3      conv2d_2 (Conv2D)            821,792   smul_f32_f32 
+2       5      conv2d_4 (Conv2D)            742,464   smul_f32_f32 
+3       6      gemm_6 (Dense)                 4,160   smul_f32_f32 
+4       6      nl_6_nl (Nonlinearity)            64     op_f32_f32 
+5       7      gemm_7 (Dense)                   195   smul_f32_f32 
+6       8      nl_8 (Nonlinearity)               45     op_f32_f32 
+------- ------ ------------------------ ----------- -------------- 
+total                                     1,692,640 
+
+Number of operation types
+---------------- ----------- ----------- 
+operation type             #           % 
+---------------- ----------- ----------- 
+smul_f32_f32       1,692,531      100.0% 
+op_f32_f32               109        0.0% 
+
+Complexity report (model)
+------ ----------------- ------------------------- ------------------------- -------- 
+m_id   name              c_macc                    c_rom                     c_id     
+------ ----------------- ------------------------- ------------------------- -------- 
+1      pool_1            |||                7.3%   |                  0.6%   [0]      
+3      pool_3            ||||||||||||||||  48.6%   ||||              16.8%   [1]      
+5      pool_5            ||||||||||||||    43.9%   ||||||||||||||||  66.9%   [2]      
+6      arith_constant1   |                  0.2%   ||||              15.0%   [3, 4]   
+7      arith_constant7   |                  0.0%   |                  0.7%   [5]      
+8      nl_8              |                  0.0%   |                  0.0%   [6]      
+------ ----------------- ------------------------- ------------------------- -------- 
+macc=1,692,640 weights=110,604 act=19,876 ram_io=0
+ 
+ Requested memory size by section - "stm32f4" target
+ ------------------------------ -------- --------- ------- -------- 
+ module                             text    rodata    data      bss 
+ ------------------------------ -------- --------- ------- -------- 
+ NetworkRuntime1020_CM4_GCC.a     12,196         0       0        0 
+ cnn_v1.o                            736        56   2,972      184 
+ cnn_v1_data.o                        48        16      88        0 
+ lib (toolchain)*                    614        24       0        0 
+ ------------------------------ -------- --------- ------- -------- 
+ RT total**                       13,594        96   3,060      184 
+ ------------------------------ -------- --------- ------- -------- 
+ weights                               0   110,608       0        0 
+ activations                           0         0       0   19,876 
+ io                                    0         0       0        0 
+ ------------------------------ -------- --------- ------- -------- 
+ TOTAL                            13,594   110,704   3,060   20,060 
+ ------------------------------ -------- --------- ------- -------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32f4" target
+  ---------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)       % 
+  ---------------------------------------------------
+  RT total         16,750   13.2%      3,244   14.0% 
+  ---------------------------------------------------
+  TOTAL           127,358             23,120         
+  ---------------------------------------------------
+  *  rt/total
+
+
+Generated files (7)
+----------------------------------------------------------------- 
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1_data_params.h   
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1_data_params.c   
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1_data.h          
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1_data.c          
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1_config.h        
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1.h               
+C:\Users\Lenovo\.stm32cubemx\cnn_v1_output\cnn_v1.c               

@@ -1,0 +1,11 @@
+xm-01-ai\ai_inference.o: ..\Core\Src\ai_inference.c
+xm-01-ai\ai_inference.o: ../Core/Inc/ai_inference.h
+xm-01-ai\ai_inference.o: D:\Keil\ARM\ARMCC\Bin\..\include\stdint.h
+xm-01-ai\ai_inference.o: ../X-CUBE-AI/App/cnn_v1.h
+xm-01-ai\ai_inference.o: ../X-CUBE-AI/App/cnn_v1_config.h
+xm-01-ai\ai_inference.o: ../Middlewares/ST/AI/Inc/ai_platform.h
+xm-01-ai\ai_inference.o: D:\Keil\ARM\ARMCC\Bin\..\include\stddef.h
+xm-01-ai\ai_inference.o: D:\Keil\ARM\ARMCC\Bin\..\include\inttypes.h
+xm-01-ai\ai_inference.o: D:\Keil\ARM\ARMCC\Bin\..\include\stdbool.h
+xm-01-ai\ai_inference.o: ../X-CUBE-AI/App/cnn_v1_data.h
+xm-01-ai\ai_inference.o: ../X-CUBE-AI/App/cnn_v1_data_params.h

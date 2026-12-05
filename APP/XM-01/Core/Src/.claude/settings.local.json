@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(findstr:*)",
+      "Bash(dir:*)",
+      "Bash(sed -i 's|/\\\\* BMI_UNDERWEIGHT \\(BMI < 18\\\\.5\\) \\\\*/|/* 体重不足 \\(BMI < 18.5\\) \\(2026-03-30\\) */|g' myEdge_ai_app.c)",
+      "Bash(sed -i 's|/\\\\* BMI_NORMAL \\(BMI 18\\\\.5-24\\\\.9\\) \\\\*/|/* 正常体重 \\(BMI 18.5-24.9\\) \\(2026-03-30\\) */|g' myEdge_ai_app.c)",
+      "Bash(sed -i 's|/\\\\* BMI_OVERWEIGHT \\(BMI 25\\\\.0-29\\\\.9\\) \\\\*/|/* 超重 \\(BMI 25.0-29.9\\) \\(2026-03-30\\) */|g' myEdge_ai_app.c)",
+      "Bash(sed -i 's|/\\\\* BMI_OBESE \\(BMI >= 30\\\\.0\\) \\\\*/|/* 肥胖 \\(BMI >= 30.0\\) \\(2026-03-30\\) */|g' myEdge_ai_app.c)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
